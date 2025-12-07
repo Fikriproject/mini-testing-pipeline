@@ -1,0 +1,46 @@
+# .github/workflows/ci_pipeline.yml
+
+name: Mini Testing CI/CD Pipeline
+
+# Pemicu (trigger): Jalankan pipeline ketika ada push ke branch 'main'
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  run-tests:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. Checkout Kode
+      - name: Checkout Repository Code
+        uses: actions/checkout@v4
+
+      # 2. Setup Python
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+          
+      # 3. Install Dependensi (PyTest dan Requests)
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt requests
+          
+      # 4. Jalankan Skrip Pengujian Otomatis (PyTest)
+      # Output test disimpan ke format XML untuk pelaporan
+      - name: Run Automated PyTests and Generate Report
+        run: |
+          pytest --junitxml=test-report.xml
+          
+      # 5. Arsipkan Hasil Test (Log/Report)
+      # Ini akan membuat file 'test-report.xml' tersedia untuk diunduh
+      - name: Upload Test Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report
+          path: test-report.xml
+          if-no-files-found: warn # Lanjutkan meskipun file tidak ditemukan
