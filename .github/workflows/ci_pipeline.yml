@@ -31,9 +31,11 @@ jobs:
           pip install -r requirements.txt requests
           
       # 4. Jalankan Skrip Pengujian Otomatis (PyTest)
-      # Output test disimpan ke format XML untuk pelaporan
       - name: Run Automated PyTests and Generate Report
+        # Tambahkan baris ini untuk memastikan folder root proyek (yang berisi 'app/')
+        # dimasukkan ke Python Path, memungkinkan impor 'from app import functions'
         run: |
+          export PYTHONPATH=$PWD:$PYTHONPATH
           pytest --junitxml=test-report.xml
           
       # 5. Arsipkan Hasil Test (Log/Report)
